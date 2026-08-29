@@ -1,0 +1,12 @@
+services:
+  flood-twin:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LIVE_DATA: "true"
+      STRICT_REAL_DATA: "true"
+      API_TIMEOUT_SECONDS: "10"
+      CACHE_SECONDS: "300"
+    volumes:
+      - ./backend/data:/app/backend/data

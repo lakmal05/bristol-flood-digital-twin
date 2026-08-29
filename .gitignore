@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+backend/data/*.db
+research/outputs/*.joblib
+.env
+.DS_Store
