@@ -1,8 +1,93 @@
 # Bristol AI Geospatial Flood Digital Twin — V3.3.2 Hardened
 
-MSc Data Science research prototype for Bristol urban-flood situational awareness, simulation and lower-flood-exposure decision support.
+## Project summary
 
-## Fastest way to run it
+This project is a Bristol-focused **AI-driven geospatial digital twin research prototype** for urban flood situational awareness, short-horizon scenario simulation and lower-flood-exposure decision support.
+
+It integrates heterogeneous public data from weather, flood monitoring, terrain, infrastructure, transport, routing and satellite catalogue services. The system keeps source provenance visible so users can distinguish official evidence, observations, forecasts, mapped/reference data, stale cached data, project-model outputs and explicit demo data.
+
+The project is **not** an official warning, evacuation or emergency-navigation service.
+
+## Main contribution
+
+The contribution is not one API or one machine-learning algorithm. It is the integrated, auditable workflow:
+
+```text
+public / official / observed / forecast / mapped evidence
+                         ↓
+              provenance-aware twin state
+                         ↓
+                explainable flood risk
+                         ↓
+         scenario + uncertainty exploration
+                         ↓
+          lower-risk destination ranking
+                         ↓
+         route flood-exposure comparison
+                         ↓
+             transport accessibility
+                         ↓
+              Decision Passport export
+```
+
+V3.3.2 is therefore best described as an **evidence-aware and failure-aware geospatial digital twin**.
+
+## Technology stack
+
+### Backend
+
+- Python
+- FastAPI
+- Uvicorn
+- HTTPX
+- Pydantic
+
+### Frontend
+
+- React
+- Vite
+- MapLibre GL
+- Recharts
+- Lucide React
+
+### Research / Data Science
+
+- pandas
+- NumPy
+- scikit-learn
+- matplotlib
+- joblib
+
+## Project structure
+
+```text
+bristol_ai_flood_digital_twin_v3_3_2_hardened/
+│
+├── backend/
+│   ├── app/
+│   ├── data/
+│   ├── requirements.txt
+│   └── requirements-dev.txt
+├── frontend/
+│   ├── src/
+│   ├── scripts/
+│   └── package.json
+├── research/
+│   ├── train_historical_model.py
+│   ├── evaluate_scenarios.py
+│   ├── validate_live_apis.py
+│   └── refresh_transport_cache.py
+├── tests/
+├── docs/
+├── launch.py
+├── README.md
+├── RUN_REPORT.md
+└── .env.example
+```
+
+# Running the project
+
+## Recommended
 
 From the project root:
 
@@ -10,258 +95,51 @@ From the project root:
 python launch.py
 ```
 
-That single launcher:
+The launcher:
 
-1. creates the lightweight backend virtual environment if needed;
-2. installs only FastAPI runtime packages on first run;
-3. starts FastAPI on `127.0.0.1:8000`;
-4. waits until `/api/health` returns HTTP 200;
-5. installs frontend packages only if needed;
-6. starts Vite on `127.0.0.1:5173`;
-7. opens the browser.
+1. creates/checks the backend virtual environment;
+2. installs backend runtime dependencies if required;
+3. starts FastAPI;
+4. waits for `/api/health`;
+5. checks that the backend version matches V3.3.2;
+6. installs frontend dependencies if required;
+7. starts Vite;
+8. opens the frontend.
 
-This fixes the recurring Vite error:
-
-```text
-ECONNREFUSED 127.0.0.1:8000
-```
-
-because the frontend is no longer allowed to start before FastAPI is healthy.
-
-Windows double-click/Command Prompt:
-
-```bat
-run_windows.bat
-```
-
-Git Bash:
-
-```bash
-./run_project_gitbash.sh
-```
-
-
-## V3.3.2 missing-weather hardening
-
-V3.3.2 fixes a backend 500 that could occur when a live weather provider failed and strict-real-data mode correctly returned `null` values.
-
-The old failure path was:
+Frontend:
 
 ```text
-Open-Meteo unavailable
-        ↓
-precipitation = null
-        ↓
-float(None)
-        ↓
-HTTP 500
+http://127.0.0.1:5173
 ```
 
-V3.3.2 now separates **numerical defaults** from **data availability**:
+Backend:
 
 ```text
-weather unavailable
-        ↓
-safe numeric boundary conversion
-        ↓
-model_status = degraded_missing_weather
-confidence <= 10
-weather_input_available = false
-        ↓
-dashboard remains available
+http://127.0.0.1:8000
 ```
 
-A missing live observation is therefore not presented as a genuine zero-rain observation.
-
-The regression suite includes both:
-- the exact missing-weather case;
-- a complete public-provider failure case.
-
-## Important: stop old backend versions
-
-V3.3.2 verifies the backend version before the frontend starts. If an old V3.3/V3.3.1 backend is still running on port `8000`, the launcher stops with a clear instruction rather than silently connecting the new frontend to old backend code.
-
-## Why V3.3 is leaner
-
-The normal application no longer installs the full ML research stack.
-
-### Backend runtime
-
-`backend/requirements.txt` contains only:
-
-- FastAPI;
-- Uvicorn;
-- HTTPX;
-- Pydantic.
-
-### Research environment
-
-Heavy research packages are isolated in:
+Swagger/OpenAPI:
 
 ```text
-research/requirements.txt
+http://127.0.0.1:8000/docs
 ```
 
-Install them only when running the historical ML experiment:
-
-```bash
-python -m pip install -r research/requirements.txt
-```
-
-The V3.2 Leaflet/React-Leaflet dependencies and unused old UI components were also removed because the main map is now MapLibre GL.
-
-## Research status
-
-This is an **academic research artefact**, not an operational warning, evacuation or emergency-navigation service.
-
-Default live configuration:
+Health endpoint:
 
 ```text
-LIVE_DATA=true
-STRICT_REAL_DATA=true
+http://127.0.0.1:8000/api/health
 ```
 
-A failed live provider is labelled unavailable. The application does not silently manufacture live observations.
+Expected response:
 
-Explicit offline/demo mode:
-
-```text
-LIVE_DATA=false
+```json
+{
+  "status": "ok",
+  "version": "3.3.2"
+}
 ```
 
-Demo/fallback values are labelled accordingly.
-
-## Main V3.3 contribution
-
-V3.3 frames the artefact as an:
-
-> **evidence-aware, failure-aware geospatial digital twin**
-
-The distinctive workflow is:
-
-```text
-official / observed / forecast / mapped public evidence
-                         ↓
-               provenance-aware state
-                         ↓
-             explainable Bristol risk
-                         ↓
-         scenario + uncertainty analysis
-                         ↓
-          lower-risk destination ranking
-                         ↓
-          road-route exposure comparison
-                         ↓
-            personalised decision support
-                         ↓
-              Decision Passport export
-```
-
-The contribution is the auditable integration, not a claim that a new flood equation has been invented.
-
-## Decision Passport
-
-After using **USE MY CURRENT LOCATION**, the user can export a JSON Decision Passport.
-
-API:
-
-```text
-GET /api/decision-passport
-```
-
-The passport records:
-
-- scenario and future horizon;
-- request-scoped location;
-- city risk state;
-- selected route and alternatives;
-- route score components;
-- source-health state;
-- official/observed/forecast/mapped/modelled evidence classes;
-- model formulas;
-- claim boundaries.
-
-This gives a reproducible explanation of **why** a route/destination was recommended.
-
-## V3.3 feature set
-
-### Geospatial command centre
-
-- MapLibre GL Bristol map;
-- 2D / tilted 3D-style view;
-- satellite-imagery / dark basemap switching;
-- official Environment Agency warning geometry;
-- separate project model-risk polygons;
-- lower-risk candidate areas;
-- current-location marker;
-- road-route overlay;
-- mapped bus routes/stops;
-- hospitals, fire stations, police;
-- river-level and rainfall monitoring points.
-
-### Data integration
-
-- Open-Meteo current/forecast weather;
-- Open-Meteo historical weather;
-- Open-Meteo ensemble precipitation uncertainty;
-- Open-Meteo elevation / Copernicus DEM GLO-90;
-- Environment Agency warnings and official flood areas;
-- Environment Agency river levels;
-- Environment Agency rainfall observations;
-- OpenStreetMap / Overpass infrastructure and transport;
-- DfT NaPTAN Bristol transport reference fallback;
-- Copernicus Data Space Sentinel-1 catalogue metadata;
-- OSRM road-network candidates.
-
-### Transport resilience
-
-Transport attempts:
-
-1. OpenStreetMap Overpass primary;
-2. secondary Overpass provider;
-3. DfT NaPTAN Bristol bus-stop reference;
-4. last-success real-data CSV/JSON cache;
-5. explicit unavailable state in strict live mode.
-
-Stale real data is shown as `STALE CACHE`, not live.
-
-### Data Science
-
-- transparent 0–100 hybrid zone-risk model;
-- exact contribution-level explainability;
-- normal/heavy-storm/river-surge/road-disruption/compound scenarios;
-- 0–12 hour horizon;
-- historical replay;
-- ensemble rainfall uncertainty;
-- persistence baseline;
-- rainfall-threshold baseline;
-- logistic-regression baseline;
-- Random Forest;
-- chronological temporal holdout;
-- ROC-AUC;
-- PR-AUC;
-- precision/recall/F1;
-- Brier score;
-- calibration;
-- confusion matrix;
-- feature importance;
-- ablation study.
-
-### Evaluation
-
-- automated pytest suite;
-- deterministic scenario benchmark;
-- alert-only baseline comparator;
-- live-provider validation script;
-- historical predictive experiment;
-- usability-evaluation template;
-- Research/Viva model card and claim boundaries.
-
-## Manual backend/frontend workflow
-
-You normally do **not** need this because `python launch.py` is safer.
-
-Backend first:
+## Manual backend
 
 ```bash
 cd backend
@@ -271,13 +149,9 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Confirm:
+## Manual frontend
 
-```text
-http://127.0.0.1:8000/api/health
-```
-
-Only after that succeeds:
+Only after the backend is healthy:
 
 ```bash
 cd frontend
@@ -285,41 +159,277 @@ npm install
 npm run dev
 ```
 
-`npm run dev` now performs its own backend health check and refuses to start if FastAPI is unavailable, rather than producing repeated proxy errors.
+# Live and offline modes
 
-Frontend:
-
-```text
-http://127.0.0.1:5173
-```
-
-Swagger:
+Strict live mode:
 
 ```text
-http://127.0.0.1:8000/docs
+LIVE_DATA=true
+STRICT_REAL_DATA=true
 ```
 
-## Automated tests
+When a real provider fails, the source remains unavailable or stale; synthetic live observations are not silently substituted.
 
-Install test dependencies:
+Offline/demo mode:
 
-```bash
-cd backend
-source .venv/Scripts/activate
-python -m pip install -r requirements-dev.txt
-cd ..
+```text
+LIVE_DATA=false
 ```
 
-Run:
+Use this only for demonstration when external APIs are unavailable.
+
+# Public data sources
+
+The system uses:
+
+- Open-Meteo current weather;
+- Open-Meteo hourly forecast;
+- Open-Meteo historical weather;
+- Open-Meteo ensemble precipitation uncertainty;
+- Open-Meteo elevation / Copernicus DEM GLO-90;
+- Environment Agency flood warnings;
+- Environment Agency flood-area polygons;
+- Environment Agency river-level monitoring;
+- Environment Agency rainfall gauges;
+- Environment Agency Hydrology API;
+- OpenStreetMap / Overpass infrastructure and transport;
+- DfT NaPTAN Bristol stop-reference fallback;
+- Copernicus Data Space Sentinel-1 catalogue metadata;
+- OSRM road-network routing;
+- browser geolocation for opt-in current-location analysis.
+
+Detailed data documentation is in:
+
+```text
+docs/DATASET_README.md
+```
+
+# Live flood-risk model
+
+The command-centre uses an interpretable weighted risk index:
+
+```text
+Risk =
+100 × clamp(
+    0.34 × rainfall
+  + 0.24 × official warning
+  + 0.19 × local sensitivity
+  + 0.13 × river signal
+  + 0.07 × road disruption
+  + 0.03 × wind
+)
+```
+
+| Component         | Weight |
+| ----------------- | -----: |
+| Rainfall          |   0.34 |
+| Official warning  |   0.24 |
+| Local sensitivity |   0.19 |
+| River signal      |   0.13 |
+| Road disruption   |   0.07 |
+| Wind              |   0.03 |
+
+This output is a **risk index**, not a calibrated probability of flooding.
+
+For example:
+
+```text
+72/100 risk ≠ 72% probability of flooding
+```
+
+The frontend exposes exact additive contributions so the user can see why the score changed.
+
+# Historical machine-learning workflow
+
+The historical ML experiment is separate from the live risk model.
+
+Implemented comparison:
+
+1. Persistence baseline
+2. Rainfall-threshold baseline
+3. Logistic Regression
+4. Random Forest
+
+# Historical prediction target
+
+The historical target is:
+
+```text
+Will the selected Bristol-area river level exceed
+a high-level threshold within the next 3 hours?
+```
+
+This is a river-level exceedance proxy, not direct ground-truth urban inundation.
+
+# Feature engineering
+
+Features include:
+
+```text
+rain_now
+rain_3h
+rain_6h
+rain_12h
+rain_24h
+temperature
+wind
+soil_moisture
+current_level
+level_delta_1h
+level_delta_3h
+level_delta_6h
+level_rolling_mean_6h
+hour_sin
+hour_cos
+```
+
+# Historical validation
+
+The experiment uses a chronological temporal split rather than random shuffling.
+
+Metrics include:
+
+- ROC-AUC
+- PR-AUC / Average Precision
+- precision
+- recall
+- F1
+- Brier score
+- confusion matrix
+- calibration
+- feature importance
+- ablation
+
+# Scenario modes
+
+- normal
+- heavy storm
+- river surge
+- road disruption
+- compound event
+
+The simulation horizon is 0–12 hours.
+
+Scenario outputs are project-model estimates, not official forecasts.
+
+# Current-location routing
+
+When the user selects **USE MY CURRENT LOCATION**, the system:
+
+1. requests browser permission;
+2. evaluates lower-risk destination candidates;
+3. obtains road-network routes;
+4. calculates route flood exposure;
+5. compares travel time;
+6. ranks alternatives;
+7. returns provenance and transport context.
+
+Decision score:
+
+```text
+0.50 × destination risk
++ 0.40 × route exposure
++ 0.10 × travel-time penalty
+```
+
+Lower is better.
+
+The output is a **lower-flood-exposure route candidate**, not guaranteed safe emergency navigation.
+
+# Transport resilience
+
+```text
+Overpass primary
+      ↓
+Overpass secondary
+      ↓
+DfT NaPTAN Bristol
+      ↓
+last-success real-data cache
+      ↓
+UNAVAILABLE
+```
+
+Possible states include:
+
+- mapped_open_data
+- reference_open_data
+- stale_cache
+- unavailable
+- fallback
+
+NaPTAN/OSM transport information is reference/mapped data, not live bus arrival data.
+
+# Decision Passport
+
+Endpoint:
+
+```text
+GET /api/decision-passport
+```
+
+It records:
+
+- scenario and future horizon;
+- request-scoped location;
+- source-health state;
+- evidence classifications;
+- selected destination;
+- alternatives;
+- route score components;
+- model formula;
+- route formula;
+- claim boundaries.
+
+# Main API endpoints
+
+```text
+GET /api/health
+GET /api/dashboard
+GET /api/transport
+GET /api/safety-map
+GET /api/safe-route
+GET /api/safest-route-from-location
+GET /api/decision-passport
+GET /api/satellite
+GET /api/model-card
+GET /api/evaluation-results
+GET /api/system-health
+GET /api/official-flood-areas
+GET /api/rainfall-observations
+GET /api/forecast-uncertainty
+```
+
+# Testing
 
 ```bash
 PYTHONPATH=backend LIVE_DATA=false STRICT_REAL_DATA=true pytest -q
+```
+
+Latest V3.3.2 package verification:
+
+```text
+19/19 automated tests
+```
+
+Scenario benchmark:
+
+```bash
 python research/evaluate_scenarios.py
 ```
 
-## Historical predictive evaluation
+Latest packaged result:
 
-Install research packages:
+```text
+720 cases
+rainfall monotonicity = 1.0
+```
+
+This demonstrates internal consistency, not real-world predictive accuracy.
+
+# Historical model training
+
+Install research dependencies:
 
 ```bash
 python -m pip install -r research/requirements.txt
@@ -333,120 +443,18 @@ python research/train_historical_model.py \
   --end 2025-12-31
 ```
 
-Do not claim predictive accuracy until the generated temporal-holdout outputs have been inspected and reported.
-
-## Live-source validation
-
-Run the backend in strict live mode, then:
-
-```bash
-python research/validate_live_apis.py
-```
-
-Preserve the timestamped evidence in `research/outputs`.
-
-## Principal API endpoints
+Possible outputs:
 
 ```text
-GET /api/health
-GET /api/dashboard
-GET /api/infrastructure
-GET /api/transport
-GET /api/safety-map
-GET /api/safe-route
-GET /api/safest-route-from-location
-GET /api/decision-passport
-GET /api/satellite
-GET /api/official-flood-areas
-GET /api/rainfall-observations
-GET /api/forecast-uncertainty
-GET /api/system-health
-GET /api/model-card
-GET /api/evaluation-results
-GET /api/methodology
+historical_ml_dataset.csv
+metrics.json
+baseline_metrics.csv
+ablation_metrics.csv
+calibration.csv
+feature_importance.csv
+holdout_predictions.csv
+flood_model.joblib
+logistic_baseline.joblib
 ```
 
-## Claim boundaries
-
-### Official evidence
-Environment Agency warning geometry/warning information is official public-source evidence.
-
-### Forecast
-Open-Meteo forecast and ensemble values are forecast products.
-
-### Mapped/reference
-OpenStreetMap and NaPTAN transport/infrastructure are mapped/reference data, not live vehicle tracking.
-
-### Modelled
-Risk polygons, lower-risk candidates, scenario outputs and route-exposure scores are project model outputs.
-
-### Satellite
-Sentinel-1 catalogue metadata shows scene availability. It is not satellite-confirmed flooding.
-
-### Routing
-The route is a **lower-modelled-flood-exposure candidate**, not guaranteed safe emergency navigation.
-
-## Dissertation and viva guides
-
-Read:
-
-- `docs/UNIQUENESS_AND_VIVA_DEFENCE.md`
-- `docs/LITERATURE_REVIEW_POSITIONING_V3_3.md`
-- `docs/CONCLUSION_POSITIONING_V3_3.md`
-- `docs/MARKING_STRATEGY.md`
-- `docs/SUBMISSION_CHECKLIST.md`
-- `docs/VIVA_DEMO_SCRIPT.md`
-- `docs/PROPOSAL_ALIGNMENT.md`
-
-## Before submission
-
-The strongest remaining work is research evidence, not more decorative features:
-
-1. run the historical ML experiment;
-2. interpret baseline vs Random Forest performance;
-3. report calibration and ablation;
-4. run live-provider validation;
-5. record failure cases;
-6. conduct usability testing only under the approved ethical process if included;
-7. update the dissertation screenshots/version to V3.3;
-8. rehearse the viva and understand every important technical choice.
-
-
-## V3.3.2 Windows Node fix
-
-If V3.3 previously showed:
-
-```text
-Error: spawn EINVAL
-```
-
-after:
-
-```text
-FastAPI health check passed
-Starting Vite...
-```
-
-that was a Windows/Node child-process wrapper issue, not a backend failure.
-
-V3.3.2 removes the nested `npm.cmd` spawn. `npm run dev` now starts Vite directly through Vite's JavaScript API.
-
-Recommended:
-
-```bash
-python launch.py
-```
-
-Manual two-terminal workflow still works:
-
-```bash
-# Terminal 1
-cd backend
-source .venv/Scripts/activate
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# Terminal 2, only after /api/health works
-cd frontend
-npm install
-npm run dev
-```
+Only real generated results should be reported.
