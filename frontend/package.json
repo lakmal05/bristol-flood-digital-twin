@@ -1,20 +1,23 @@
 {
-  "name": "bristol-ai-digital-twin-frontend",
-  "version": "1.0.0",
+  "name": "bristol-flood-twin-command-centre",
   "private": true,
+  "version": "3.3.2",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node scripts/start-dev.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "vite": "vite --host 127.0.0.1 --port 5173"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^6.0.7",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "lucide-react": "^0.468.0",
-    "recharts": "^2.15.0"
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "recharts": "2.13.3",
+    "maplibre-gl": "4.7.1"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.3",
+    "vite": "5.4.11"
+  }
 }
